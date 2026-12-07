@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лабораторная работа №5: Чёрная металлургия</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="title-stamp">
+      <span class="stamp-box">ЛАБ. 05</span>
+      <span>ЧЁРНАЯ МЕТАЛЛУРГИЯ · ПРОИЗВОДСТВО ЧУГУНА И СТАЛИ</span>
+    </div>
+    <div class="header-controls">
+      <button type="button" class="btn-ghost" id="open-roadmap-header">Карта 7 глав</button>
+      <button type="button" class="btn-ghost" id="pause-3d-btn" aria-pressed="false">Пауза 3D</button>
+    </div>
+  </header>
+
+  <main class="hero">
+    <section class="hero-panel" aria-labelledby="hero-heading">
+      <p class="hero-subtitle-tag">Первый экран · Интерактивный 3D-разрез</p>
+      <h1 id="hero-heading">Доменная плавка и передел стали</h1>
+      <p class="hero-lead">
+        Изучите устройство доменной печи, температурные зоны восстановления железа и режимы переработки чугуна в сталь. Переключайтесь между реалистичным макетом и синим чертежом.
+      </p>
+
+      <div class="view-switch" role="group" aria-label="Режим отображения 3D-модели">
+        <button type="button" class="view-btn" data-view-btn="solid" aria-pressed="true">3D-макет</button>
+        <button type="button" class="view-btn" data-view-btn="cad" aria-pressed="false">Чертёж (CAD)</button>
+      </div>
+
+      <div class="thermal-stepper">
+        <p class="stepper-caption">Температурные зоны доменной печи (200–2000 °C):</p>
+        <div class="zone-list" role="group" aria-label="Выбор температурной зоны доменной печи">
+          <button type="button" class="zone-step-btn" data-zone="200" aria-pressed="false">
+            <span class="zone-temp-val">200 °C</span>
+            <span class="zone-short-name">Колошник</span>
+          </button>
+          <button type="button" class="zone-step-btn" data-zone="600" aria-pressed="false">
+            <span class="zone-temp-val">600 °C</span>
+            <span class="zone-short-name">Верх шахты</span>
+          </button>
+          <button type="button" class="zone-step-btn" data-zone="900" aria-pressed="false">
+            <span class="zone-temp-val">900 °C</span>
+            <span class="zone-short-name">Распар</span>
+          </button>
+          <button type="button" class="zone-step-btn" data-zone="1500" aria-pressed="false">
+            <span class="zone-temp-val">1500 °C</span>
+            <span class="zone-short-name">Заплечики</span>
+          </button>
+          <button type="button" class="zone-step-btn" data-zone="2000" aria-pressed="true">
+            <span class="zone-temp-val">2000 °C</span>
+            <span class="zone-short-name">Горн</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="readout-card" aria-live="polite">
+        <div class="readout-head">
+          <span class="readout-title" id="readout-title">Горение кокса у фурм и выпуск чугуна</span>
+          <span class="readout-temp" id="readout-temp">Горн · 2000 °C</span>
+        </div>
+        <p class="readout-formula" id="readout-formula">C + O₂ → CO₂  |  Чугун: сплав Fe + C (2,14–4,5%)</p>
+        <p class="readout-desc" id="readout-desc">
+          В горне скапливается жидкий чугун и слой шлака сверху. Их периодически выпускают через чугунную и шлаковую лётки.
+        </p>
+      </div>
+
+      <div class="cta-row">
+        <button type="button" class="btn-primary" id="open-roadmap-cta">Открыть карту 7 глав</button>
+        <button type="button" class="btn-ghost" id="reset-view-btn">Сбросить ракурс</button>
+      </div>
+    </section>
+
+    <section class="stage-panel" id="stage-panel" data-view="solid" aria-label="Трёхмерная модель доменной печи">
+      <div class="canvas-container" id="canvas-container">
+        <canvas id="blast-furnace-canvas" aria-label="Интерактивный 3D-разрез доменной печи"></canvas>
+
+        <div class="callout-layer" id="callout-layer" aria-hidden="true">
+          <div class="cad-pin" id="pin-charger" data-active="false">Засыпной аппарат</div>
+          <div class="cad-pin" id="pin-top" data-active="false">Колошник · 200 °C</div>
+          <div class="cad-pin" id="pin-shaft" data-active="false">Шахта · 600–900 °C</div>
+          <div class="cad-pin" id="pin-tuyeres" data-active="false">Фурмы (горячий воздух)</div>
+          <div class="cad-pin" id="pin-hearth" data-active="true">Горн · 2000 °C</div>
+          <div class="cad-pin" id="pin-spouts" data-active="false">Лётки чугуна и шлака</div>
+        </div>
+
+        <div class="webgl-fallback" id="webgl-fallback">
+          <p>Не удалось запустить 3D-сцену (WebGL недоступен). Попробуйте открыть страницу в современном браузере.</p>
+        </div>
+
+        <div class="stage-bottom-bar">
+          <div class="stage-hint">Потяните 3D-печь мышью или пальцем для осмотра</div>
+          <div class="stage-gauge">Активная зона: <strong id="gauge-temp-val">Горн · 2000 °C</strong></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="roadmap-modal" role="dialog" aria-modal="true" aria-labelledby="roadmap-title" data-open="false">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="roadmap-title">План всех 7 блоков лабораторной работы</h2>
+        <button type="button" class="btn-ghost" id="close-roadmap-btn">Закрыть</button>
+      </div>
+      <ol class="modal-roadmap">
+        <li><strong>Первый экран (готов):</strong> 3D-разрез доменной печи, 5 температурных зон (200–2000 °C) и переключение в CAD-чертёж.</li>
+        <li><strong>Сырьё и изделия:</strong> железная руда (магнетит, гематит, гетит, мартит), кокс, флюсы, огнеупоры и готовые изделия.</li>
+        <li><strong>Доменный процесс и виды чугуна:</strong> передельный (80–90%), литейный (8–17%) и ферросплавы (2–3%).</li>
+        <li><strong>Три агрегата выплавки стали:</strong> мартеновская печь, кислородный конвертер и дуговая электропечь со своими 3D-схемами.</li>
+        <li><strong>Лаборатория углерода (порог 2,14%):</strong> сравнение свойств чугуна и стали, влияние примесей.</li>
+        <li><strong>Контрольные вопросы:</strong> 6 вопросов по теме с развёрнутыми подсказками для самопроверки.</li>
+        <li><strong>Зачётный тест:</strong> интерактивная проверка знаний по 1 и 2 вариантам из методички.</li>
+      </ol>
+      <p class="modal-note">
+        Сейчас утверждаем первый экран. После вашего «ок» переходим к сборке блоков 2–7.
+      </p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/furnace-hero.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    (function startWhenThreeReady() {
+      if (typeof window.THREE === 'undefined') {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+        s.onload = function() { window.bootFerrousHero(); };
+        s.onerror = function() { window.bootFerrousHero(); };
+        document.head.appendChild(s);
+      } else {
+        window.bootFerrousHero();
+      }
+    })();
+  </script>
+</body>
+</html>

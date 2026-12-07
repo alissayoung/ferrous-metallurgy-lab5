@@ -1,0 +1,49 @@
+:root {
+  /* Dark Furnace Stage Palette (Variant A) */
+  --bg-dark: #0D0E11;
+  --surface-dark: #15181F;
+  --surface-elevated: #1D212B;
+  --border-dark: #2A303D;
+  --text-light: #F2EFE4;
+  --text-muted-dark: #A9B1BD;
+  --accent-molten: #FF6B1A;
+  --accent-molten-hover: #FF833D;
+  --accent-molten-ink: #0D0E11;
+  --accent-cad: #60A5FA;
+  --accent-cad-bg: rgba(59, 130, 246, 0.14);
+  --focus-ring-dark: #FFB085;
+
+  /* Light Technical Paper Palette (Prepared for Chapters 2-7 from Variant B) */
+  --bg-paper: #F4F2EC;
+  --surface-paper: #FFFFFF;
+  --border-paper: #D5D1C7;
+  --text-ink: #16181C;
+  --text-muted-paper: #4B515B;
+  --accent-brick: #C84312;
+  --cad-ink: #1D4ED8;
+
+  /* Typography (Cyrillic-ready) */
+  --font-display: 'Unbounded', sans-serif;
+  --font-body: 'Golos Text', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+
+  /* Motion */
+  --dur-fast: 180ms;
+  --dur-med: 380ms;
+  --dur-slow: 750ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
