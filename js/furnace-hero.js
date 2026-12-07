@@ -286,15 +286,16 @@
       }
       furnaceGroup.add(lumps);
 
-      // Horizontal flanged reinforcing bands
+      // Horizontal flanged reinforcing bands (back/side wrap matching phiStart..phiEnd)
       [
         { r: 1.72, y: -0.32 },
         { r: 1.46, y: 0.62 },
         { r: 1.24, y: 1.55 }
       ].forEach(function(b) {
-        var band = attachMesh(new THREE.TorusGeometry(b.r, 0.045, 10, 40, phiLength), darkSteelMat, furnaceGroup, false);
-        band.rotation.x = Math.PI / 2;
-        band.rotation.z = -(phiStart - Math.PI / 2);
+        var bandGeo = new THREE.TorusGeometry(b.r, 0.045, 10, 40, phiLength);
+        bandGeo.rotateZ(Math.PI * 0.90);
+        bandGeo.rotateX(Math.PI / 2);
+        var band = attachMesh(bandGeo, darkSteelMat, furnaceGroup, false);
         band.position.y = b.y;
       });
 
