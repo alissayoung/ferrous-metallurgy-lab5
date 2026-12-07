@@ -1,19 +1,26 @@
 :root {
-  /* Dark Furnace Stage Palette (Variant A) */
-  --bg-dark: #0D0E11;
-  --surface-dark: #15181F;
-  --surface-elevated: #1D212B;
-  --border-dark: #2A303D;
-  --text-light: #F2EFE4;
-  --text-muted-dark: #A9B1BD;
+  /* Dark Studio Furnace Palette */
+  --bg-dark: #0C0D11;
+  --bg-studio-top: #151820;
+  --surface-dark: #14171F;
+  --surface-elevated: #1D212D;
+  --border-dark: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --text-light: #F4F1EA;
+  --text-muted-dark: #A7B0BE;
   --accent-molten: #FF6B1A;
   --accent-molten-hover: #FF833D;
-  --accent-molten-ink: #0D0E11;
+  --accent-molten-ink: #0C0D11;
   --accent-cad: #60A5FA;
-  --accent-cad-bg: rgba(59, 130, 246, 0.14);
+  --accent-cad-bg: rgba(59, 130, 246, 0.16);
   --focus-ring-dark: #FFB085;
 
-  /* Light Technical Paper Palette (Prepared for Chapters 2-7 from Variant B) */
+  /* Frosted Tactile Glass Tokens */
+  --glass-bg: rgba(18, 20, 27, 0.68);
+  --glass-bg-strong: rgba(18, 20, 27, 0.88);
+  --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+
+  /* Light Technical Paper Palette (Prepared for Chapters 2-7) */
   --bg-paper: #F4F2EC;
   --surface-paper: #FFFFFF;
   --border-paper: #D5D1C7;
@@ -37,13 +44,14 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 12px;
+  /* Minimalist Rounded Radii */
+  --radius-sm: 14px;
+  --radius-md: 24px;
+  --radius-pill: 9999px;
 
   /* Motion */
-  --dur-fast: 180ms;
-  --dur-med: 380ms;
+  --dur-fast: 200ms;
+  --dur-med: 420ms;
   --dur-slow: 750ms;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
