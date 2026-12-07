@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вариант C: Пульт металлургического цеха | Лабораторная №5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Onest:wght@400;500;600;700&family=Russo+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090D12;
+      --panel: #111720;
+      --panel-alt: #17202D;
+      --border: #243040;
+      --text: #ECF2F8;
+      --text-dim: #9AB0C4;
+      --amber: #F59E0B;
+      --amber-hover: #FBBF24;
+      --amber-ink: #090D12;
+      --arc-cyan: #38BDF8;
+      --focus-ring: #38BDF8;
+      --font-display: 'Russo One', sans-serif;
+      --font-body: 'Onest', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --radius: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, a[href], input[type="range"], [role="button"] {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px clamp(16px, 3.5vw, 40px);
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      flex-wrap: wrap;
+    }
+
+    .hud-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      min-width: 0;
+      max-width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .hud-telemetry {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .metric-val {
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    .metric-val.cyan {
+      color: var(--arc-cyan);
+    }
+
+    .btn-hud {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .btn-hud:hover {
+      border-color: var(--arc-cyan);
+    }
+
+    .btn-hud[aria-pressed="true"] {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .cockpit-main {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      min-height: calc(100dvh - 69px);
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    .cockpit-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 45%) minmax(0, 55%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-pane {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      padding: clamp(24px, 4vw, 44px) clamp(16px, 3.5vw, 40px);
+      border-right: 1px solid var(--border);
+    }
+
+    .post-tag {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--arc-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 3vw, 2.75rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+    }
+
+    .pane-desc {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.96rem;
+      max-width: 52ch;
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .arc-btn {
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .arc-btn:hover {
+      border-color: var(--arc-cyan);
+    }
+
+    .arc-btn[aria-pressed="true"] {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: var(--amber-ink);
+    }
+
+    .carbon-lab {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .carbon-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .carbon-head label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .carbon-badge {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--amber);
+    }
+
+    .carbon-slider {
+      width: 100%;
+      min-height: 36px;
+      accent-color: var(--amber);
+    }
+
+    .carbon-note {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+    }
+
+    .advantages-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stage-pane {
+      position: relative;
+      min-height: 440px;
+      background: radial-gradient(circle at 50% 52%, rgba(56, 189, 248, 0.12) 0%, rgba(9, 13, 18, 0) 64%);
+      touch-action: pan-y;
+    }
+
+    #eaf-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 440px;
+      cursor: grab;
+    }
+
+    #eaf-canvas:active {
+      cursor: grabbing;
+    }
+
+    .stage-hud-note {
+      position: absolute;
+      left: 18px;
+      bottom: 16px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(9, 13, 18, 0.88);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .fallback-panel {
+      position: absolute;
+      inset: 20px;
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 20px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      color: var(--text-dim);
+    }
+
+    .shop-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 14px clamp(16px, 3.5vw, 40px);
+      background: var(--panel);
+    }
+
+    .shop-tab {
+      min-height: 56px;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 180ms ease;
+    }
+
+    .shop-tab:hover {
+      border-color: var(--arc-cyan);
+    }
+
+    .shop-tab[aria-pressed="true"] {
+      border-color: var(--amber);
+      background: var(--panel-alt);
+    }
+
+    .shop-code {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--arc-cyan);
+    }
+
+    .shop-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 8, 12, 0.8);
+    }
+
+    .dialog-backdrop[data-open="true"] {
+      display: flex;
+    }
+
+    .dialog-box {
+      width: 100%;
+      max-width: 560px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dialog-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+    }
+
+    .dialog-body {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 960px) {
+      .cockpit-grid {
+        grid-template-columns: 1fr;
+      }
+      .control-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .shop-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .mode-row, .shop-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hud-header">
+    <div class="hud-title">
+      <span>ПУЛЬТ МЕТАЛЛУРГИЧЕСКОГО ЦЕХА</span>
+      <span class="metric-pill">ПИРОМЕТР: <span class="metric-val" id="pyrometer-val">1680 °C</span></span>
+      <span class="metric-pill">ЁМКОСТЬ ДСП: <span class="metric-val cyan">0,5–400 т</span></span>
+    </div>
+    <div class="hud-telemetry">
+      <button type="button" class="btn-hud" id="open-brief-btn">Справка по цеху</button>
+      <button type="button" class="btn-hud" id="pause-hud-btn" aria-pressed="false">Пауза 3D</button>
+    </div>
+  </header>
+
+  <main class="cockpit-main">
+    <div class="cockpit-grid">
+      <section class="control-pane" aria-labelledby="hud-h1">
+        <p class="post-tag" id="post-label">Пост 04 · Дуговая электропечь (ДСП) · Вариант C</p>
+        <h1 id="hud-h1">Управление выплавкой чугуна и стали</h1>
+        <p class="pane-desc">
+          Регулируйте ход электродов и температуру ванны, проверяйте границу между сталью и чугуном на шкале углерода (2,14% C) и переключайтесь между цехами.
+        </p>
+
+        <div class="mode-row" role="group" aria-label="Режим работы дуговой электропечи">
+          <button type="button" class="arc-btn" data-mode="charge" aria-pressed="false">Загрузка шихты</button>
+          <button type="button" class="arc-btn" data-mode="arc" aria-pressed="true">Дуговая плавка</button>
+          <button type="button" class="arc-btn" data-mode="vacuum" aria-pressed="false">Вакуум-раскисление</button>
+        </div>
+
+        <div class="carbon-lab">
+          <div class="carbon-head">
+            <label for="carbon-range">Порог содержания углерода в сплаве Fe:</label>
+            <span class="carbon-badge" id="carbon-output">0,85% C · Сталь</span>
+          </div>
+          <input type="range" id="carbon-range" class="carbon-slider" min="0.2" max="4.5" step="0.05" value="0.85">
+          <p class="carbon-note" id="carbon-desc">
+            Сталь содержит менее 2,14% C: она пластична, сваривается и подходит для проката, труб и болтов.
+          </p>
+        </div>
+
+        <ul class="advantages-list">
+          <li>Точное регулирование теплового режима изменением параметров тока.</li>
+          <li>Получение высоких температур и выплавка на легированных отходах.</li>
+          <li>Окислительная, восстановительная, нейтральная атмосфера или вакуум.</li>
+        </ul>
+      </section>
+
+      <section class="stage-pane" aria-label="3D-модель дуговой электропечи на роликах">
+        <canvas id="eaf-canvas" aria-label="Интерактивная 3D-сцена дуговой электропечи"></canvas>
+        <div class="fallback-panel" id="fallback-panel">
+          <p>WebGL недоступен на текущем устройстве. Включите аппаратное ускорение в браузере.</p>
+        </div>
+        <div class="stage-hud-note">Потяните 3D-печь для осмотра графитовых электродов и роликовой люльки</div>
+      </section>
+    </div>
+
+    <nav class="shop-strip" aria-label="Переключатель участков цеха">
+      <button type="button" class="shop-tab" data-shop="blast" aria-pressed="false">
+        <span class="shop-code">ПОСТ 01 · 2000 °C</span>
+        <span class="shop-name">Доменный цех (Чугун)</span>
+      </button>
+      <button type="button" class="shop-tab" data-shop="marten" aria-pressed="false">
+        <span class="shop-code">ПОСТ 02 · 200–900 т</span>
+        <span class="shop-name">Мартеновская печь</span>
+      </button>
+      <button type="button" class="shop-tab" data-shop="converter" aria-pressed="false">
+        <span class="shop-code">ПОСТ 03 · 25–30 МИН</span>
+        <span class="shop-name">Кислородный конвертер</span>
+      </button>
+      <button type="button" class="shop-tab" data-shop="eaf" aria-pressed="true">
+        <span class="shop-code">ПОСТ 04 · 0,5–400 т</span>
+        <span class="shop-name">Дуговая электропечь</span>
+      </button>
+    </nav>
+  </main>
+
+  <div class="dialog-backdrop" id="shop-dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" data-open="false">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h2 id="dialog-title">Сводка участка</h2>
+        <button type="button" class="btn-hud" id="close-dialog-btn">Закрыть</button>
+      </div>
+      <p class="dialog-body" id="dialog-body"></p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function start() {
+      if (typeof window.THREE === 'undefined') {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+        s.onload = initCockpit;
+        s.onerror = function() {
+          document.getElementById('fallback-panel').style.display = 'grid';
+        };
+        document.head.appendChild(s);
+      } else {
+        initCockpit();
+      }
+    })();
+
+    function initCockpit() {
+      var EAF_MODES = {
+        charge: { temp: 620, elecY: 1.55, arcPower: 0, tilt: 0 },
+        arc: { temp: 1680, elecY: 0.45, arcPower: 1.0, tilt: 0 },
+        vacuum: { temp: 1590, elecY: 0.72, arcPower: 0.25, tilt: -0.18 }
+      };
+
+      var SHOPS = {
+        blast: {
+          title: 'Пост 01: Доменная печь',
+          body: 'Выплавка жидкого чугуна (2,14–4,5% C) из железной руды, флюса и кокса. Пребывание шихты составляет 5–6 часов, а непрерывная кампания длится 5–6 лет и более.'
+        },
+        marten: {
+          title: 'Пост 02: Мартеновская печь (1864–1865)',
+          body: 'Вместимость печи 200–900 т, продолжительность плавки 3–6 ч (до 12 ч для крупных печей), съём стали 10 т/м² в сутки, расход топлива около 80 кг/т.'
+        },
+        converter: {
+          title: 'Пост 03: Кислородный конвертер',
+          body: 'Вместимость 130–350 т жидкого чугуна, поворот корпуса на 360°, быстрая плавка за 25–30 минут путём продувки кислородом сверху.'
+        },
+        eaf: {
+          title: 'Пост 04: Дуговая электропечь (ДСП)',
+          body: 'Вместимость 0,5–400 т. Работает на шихте из легированных отходов или углеродистой шихте с окислением примесей. Позволяет создавать вакуум для минимальных включений.'
+        }
+      };
+
+      var dialog = document.getElementById('shop-dialog');
+      var dialogTitle = document.getElementById('dialog-title');
+      var dialogBody = document.getElementById('dialog-body');
+      var closeDialogBtn = document.getElementById('close-dialog-btn');
+      var activeShopKey = 'eaf';
+      var lastFocus = null;
+
+      function openShopDialog(key) {
+        lastFocus = document.activeElement;
+        var info = SHOPS[key];
+        dialogTitle.textContent = info.title;
+        dialogBody.textContent = info.body;
+        dialog.setAttribute('data-open', 'true');
+        closeDialogBtn.focus();
+      }
+      function closeShopDialog() {
+        dialog.setAttribute('data-open', 'false');
+        if (lastFocus) lastFocus.focus();
+      }
+
+      document.getElementById('open-brief-btn').addEventListener('click', function() {
+        openShopDialog(activeShopKey);
+      });
+      closeDialogBtn.addEventListener('click', closeShopDialog);
+      dialog.addEventListener('click', function(e) { if (e.target === dialog) closeShopDialog(); });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && dialog.getAttribute('data-open') === 'true') closeShopDialog();
+      });
+
+      var shopTabs = document.querySelectorAll('.shop-tab');
+      shopTabs.forEach(function(tab) {
+        tab.addEventListener('click', function() {
+          activeShopKey = tab.getAttribute('data-shop');
+          shopTabs.forEach(function(t) {
+            t.setAttribute('aria-pressed', t === tab ? 'true' : 'false');
+          });
+          openShopDialog(activeShopKey);
+        });
+      });
+
+      // Carbon threshold slider
+      var slider = document.getElementById('carbon-range');
+      var carbonOut = document.getElementById('carbon-output');
+      var carbonDesc = document.getElementById('carbon-desc');
+      slider.addEventListener('input', function() {
+        var val = parseFloat(slider.value);
+        var formatted = val.toFixed(2).replace('.', ',');
+        if (val < 2.14) {
+          carbonOut.textContent = formatted + '% C · Сталь';
+          carbonDesc.textContent = 'Сталь содержит менее 2,14% C: она пластична, сваривается и подходит для проката, труб и болтов.';
+        } else {
+          carbonOut.textContent = formatted + '% C · Чугун';
+          carbonDesc.textContent = 'Чугун содержит от 2,14% до 4,5% C: он твёрже и более хрупкий, хорошо льётся в формы (блоки, станины, сковороды).';
+        }
+      });
+
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var isPaused = reducedMotion;
+      var pauseBtn = document.getElementById('pause-hud-btn');
+      function syncPause() {
+        pauseBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+        pauseBtn.textContent = isPaused ? 'Возобновить 3D' : 'Пауза 3D';
+      }
+      syncPause();
+      pauseBtn.addEventListener('click', function() {
+        isPaused = !isPaused;
+        syncPause();
+      });
+
+      // Three.js EAF scene
+      var canvas = document.getElementById('eaf-canvas');
+      var stagePane = canvas.parentElement;
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      } catch (e) {
+        document.getElementById('fallback-panel').style.display = 'grid';
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      camera.position.set(0.3, 0.7, 7.6);
+      camera.lookAt(0, 0.05, 0);
+
+      scene.add(new THREE.HemisphereLight(0xc2d8f0, 0x1a120a, 0.85));
+      var key = new THREE.DirectionalLight(0xffffff, 1.15);
+      key.position.set(4, 6, 5);
+      scene.add(key);
+
+      var arcLight = new THREE.PointLight(0x38bdf8, 3.2, 6.5);
+      arcLight.position.set(0, -0.1, 0.4);
+      scene.add(arcLight);
+
+      var bathLight = new THREE.PointLight(0xff7700, 2.2, 5.5);
+      bathLight.position.set(0, -0.55, 0.5);
+      scene.add(bathLight);
+
+      var root = new THREE.Group();
+      scene.add(root);
+
+      var steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.35, side: THREE.DoubleSide });
+      var cradleMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.45 });
+      var brickMat = new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.85, side: THREE.DoubleSide });
+      var graphiteMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.3, roughness: 0.6 });
+      var copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.25 });
+      var bathMat = new THREE.MeshStandardMaterial({
+        color: 0xff922b,
+        emissive: new THREE.Color(0xff5a00),
+        emissiveIntensity: 1.8,
+        roughness: 0.25
+      });
+      var arcMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.9 });
+
+      // Cradle base + 5 rollers (matching slide 21 diagram)
+      var baseSlab = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.24, 2.2), cradleMat);
+      baseSlab.position.y = -1.75;
+      root.add(baseSlab);
+
+      for (var r = -2; r <= 2; r++) {
+        var roller = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.85, 20), steelMat);
+        roller.rotation.x = Math.PI / 2;
+        roller.position.set(r * 0.62, -1.46, 0);
+        root.add(roller);
+      }
+
+      // Tilting furnace assembly
+      var furnacePivot = new THREE.Group();
+      furnacePivot.position.y = -1.25;
+      root.add(furnacePivot);
+
+      var furnaceBody = new THREE.Group();
+      furnaceBody.position.y = 1.25;
+      furnacePivot.add(furnaceBody);
+
+      // Curved bottom cradle rocker
+      var rocker = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.2, 1.9), cradleMat);
+      rocker.position.y = -1.22;
+      furnaceBody.add(rocker);
+
+      // Outer shell cutaway
+      var shellGeo = new THREE.CylinderGeometry(1.42, 1.32, 1.65, 40, 1, true, Math.PI * 0.42, Math.PI * 1.28);
+      var shell = new THREE.Mesh(shellGeo, steelMat);
+      shell.position.y = -0.25;
+      furnaceBody.add(shell);
+
+      var liningGeo = new THREE.CylinderGeometry(1.24, 1.15, 1.58, 40, 1, true, Math.PI * 0.42, Math.PI * 1.28);
+      var lining = new THREE.Mesh(liningGeo, brickMat);
+      lining.position.y = -0.25;
+      furnaceBody.add(lining);
+
+      var hearthFloor = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, 0.22, 36), brickMat);
+      hearthFloor.position.y = -1.0;
+      furnaceBody.add(hearthFloor);
+
+      // Molten steel bath
+      var moltenBath = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.12, 0.45, 36), bathMat);
+      moltenBath.position.y = -0.68;
+      furnaceBody.add(moltenBath);
+
+      // Pouring spout (left) & slag door (right)
+      var spout = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.18, 0.34), steelMat);
+      spout.position.set(-1.55, -0.35, 0);
+      spout.rotation.z = 0.12;
+      furnaceBody.add(spout);
+
+      var slagDoor = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.44), cradleMat);
+      slagDoor.position.set(1.38, -0.22, 0);
+      furnaceBody.add(slagDoor);
+
+      // Domed roof (cutaway)
+      var roofPts = [
+        new THREE.Vector2(1.46, 0.56),
+        new THREE.Vector2(1.36, 0.88),
+        new THREE.Vector2(0.01, 1.05)
+      ];
+      var roofGeo = new THREE.LatheGeometry(roofPts, 36, Math.PI * 0.36, Math.PI * 1.35);
+      var roof = new THREE.Mesh(roofGeo, steelMat);
+      furnaceBody.add(roof);
+
+      // Three graphite electrodes + arc plasma cones
+      var electrodeRig = new THREE.Group();
+      electrodeRig.position.y = EAF_MODES.arc.elecY;
+      furnaceBody.add(electrodeRig);
+
+      var arcCones = [];
+      [-0.45, 0, 0.45].forEach(function(xPos, idx) {
+        var zPos = idx === 1 ? -0.28 : 0.18;
+        var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.05, 18), graphiteMat);
+        rod.position.set(xPos, 0.42, zPos);
+        electrodeRig.add(rod);
+
+        var clamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.24), copperMat);
+        clamp.position.set(xPos, 1.25, zPos);
+        electrodeRig.add(clamp);
+
+        var arc = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 12), arcMat);
+        arc.position.set(xPos, -0.78, zPos);
+        arc.rotation.x = Math.PI;
+        electrodeRig.add(arc);
+        arcCones.push(arc);
+      });
+
+      // Instanced arc sparks
+      var sparkCount = 60;
+      var sparks = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(0.028, 6, 6),
+        new THREE.MeshBasicMaterial({ color: 0xbae6fd }),
+        sparkCount
+      );
+      var sparkInfo = [];
+      var dummy = new THREE.Object3D();
+      for (var i = 0; i < sparkCount; i++) {
+        sparkInfo.push({
+          x: (Math.random() - 0.5) * 1.4,
+          y: -0.5 + Math.random() * 1.1,
+          z: (Math.random() - 0.5) * 1.0,
+          vy: 0.6 + Math.random() * 1.2
+        });
+      }
+      furnaceBody.add(sparks);
+
+      var targetMode = EAF_MODES.arc;
+      var currentTemp = EAF_MODES.arc.temp;
+      var pyrometerEl = document.getElementById('pyrometer-val');
+      var targetYaw = -0.35;
+      var currentYaw = -0.35;
+      var dragging = false;
+      var prevX = 0;
+
+      canvas.addEventListener('pointerdown', function(e) {
+        dragging = true;
+        prevX = e.clientX;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', function(e) {
+        if (!dragging) return;
+        targetYaw += (e.clientX - prevX) * 0.009;
+        prevX = e.clientX;
+      });
+      canvas.addEventListener('pointerup', function() { dragging = false; });
+      canvas.addEventListener('pointercancel', function() { dragging = false; });
+
+      var modeBtns = document.querySelectorAll('.arc-btn');
+      modeBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var key = btn.getAttribute('data-mode');
+          targetMode = EAF_MODES[key];
+          modeBtns.forEach(function(b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+        });
+      });
+
+      function resize() {
+        var w = stagePane.clientWidth;
+        var h = stagePane.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.position.z = w < 520 ? 9.2 : 7.4;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      var clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        var dt = Math.min(clock.getDelta(), 0.05);
+
+        if (!isPaused && !dragging) {
+          targetYaw += dt * 0.15;
+        }
+        currentYaw += (targetYaw - currentYaw) * 0.08;
+        root.rotation.y = currentYaw;
+
+        electrodeRig.position.y += (targetMode.elecY - electrodeRig.position.y) * 0.08;
+        furnacePivot.rotation.z += (targetMode.tilt - furnacePivot.rotation.z) * 0.08;
+
+        currentTemp += (targetMode.temp - currentTemp) * 0.07;
+        pyrometerEl.textContent = Math.round(currentTemp) + ' °C';
+
+        var flicker = isPaused ? 1 : (0.82 + Math.sin(clock.elapsedTime * 22) * 0.18);
+        arcLight.intensity = 3.2 * targetMode.arcPower * flicker;
+        arcMat.opacity = 0.85 * targetMode.arcPower * flicker;
+        arcCones.forEach(function(c) { c.visible = targetMode.arcPower > 0.05; });
+
+        bathMat.emissiveIntensity = 0.6 + (currentTemp / 1680) * 1.4;
+
+        for (var i = 0; i < sparkCount; i++) {
+          var sp = sparkInfo[i];
+          if (!isPaused && targetMode.arcPower > 0.1) {
+            sp.y += sp.vy * dt;
+            if (sp.y > 0.65) {
+              sp.y = -0.45;
+              sp.x = (Math.random() - 0.5) * 1.1;
+              sp.z = (Math.random() - 0.5) * 0.8;
+            }
+          }
+          dummy.position.set(sp.x, sp.y, sp.z);
+          dummy.scale.setScalar(targetMode.arcPower > 0.1 ? 0.9 : 0.01);
+          dummy.updateMatrix();
+          sparks.setMatrixAt(i, dummy.matrix);
+        }
+        sparks.instanceMatrix.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>

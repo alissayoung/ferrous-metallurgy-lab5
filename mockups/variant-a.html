@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вариант A: Живой разрез домны | Лабораторная №5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0D0E11;
+      --surface: #16181E;
+      --surface-elevated: #1D2028;
+      --border: #282C36;
+      --text-primary: #F2EFE4;
+      --text-secondary: #A9AFB8;
+      --accent: #FF6B1A;
+      --accent-hover: #FF813D;
+      --accent-ink: #0D0E11;
+      --focus-ring: #FFB085;
+      --font-display: 'Unbounded', sans-serif;
+      --font-body: 'Golos Text', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --dur-fast: 200ms;
+      --dur-med: 450ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a[href], input, select, summary, [role="button"] {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px clamp(16px, 4vw, 48px);
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 14, 17, 0.92);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-elevated);
+      border-color: var(--text-secondary);
+    }
+
+    .btn-ghost[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 44%) minmax(0, 56%);
+      min-height: calc(100dvh - 77px);
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      padding: clamp(28px, 5vw, 56px) clamp(16px, 4vw, 48px);
+      border-right: 1px solid var(--border);
+    }
+
+    .kicker {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.2vw, 3rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 52ch;
+      font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+      color: var(--text-secondary);
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      min-height: 48px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 0.96rem;
+      transition: background-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .zones-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .zones-label {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .zone-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .zone-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      min-height: 58px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      text-align: left;
+      transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+    }
+
+    .zone-btn:hover {
+      border-color: var(--text-secondary);
+      background: var(--surface-elevated);
+    }
+
+    .zone-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(255, 107, 26, 0.12);
+    }
+
+    .zone-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .zone-temp {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+
+    .reaction-readout {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reaction-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .reaction-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .reaction-zone-badge {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+
+    .reaction-formula {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .reaction-note {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .hero-stage {
+      position: relative;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 62%, rgba(255, 107, 26, 0.14) 0%, rgba(13, 14, 17, 0) 64%);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 460px;
+      touch-action: pan-y;
+    }
+
+    #furnace-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #furnace-canvas:active {
+      cursor: grabbing;
+    }
+
+    .stage-overlay {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .stage-caption {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(13, 14, 17, 0.86);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .stage-caption strong {
+      color: var(--text-primary);
+    }
+
+    .webgl-fallback {
+      position: absolute;
+      inset: 24px;
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(7, 8, 10, 0.78);
+    }
+
+    .modal-backdrop[data-open="true"] {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      padding: 28px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+    }
+
+    .modal-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text-secondary);
+    }
+
+    .modal-list strong {
+      color: var(--text-primary);
+    }
+
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .hero-copy {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 28px 16px;
+      }
+      .hero-stage {
+        min-height: 440px;
+      }
+      .canvas-wrap {
+        min-height: 420px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .zone-buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">Fe</span>
+      <span>ЛАБОРАТОРНАЯ №5 · ВАРИАНТ A</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn-ghost" id="open-plan-btn">План глав (6)</button>
+      <button type="button" class="btn-ghost" id="toggle-motion-btn" aria-pressed="false">Пауза 3D</button>
+    </div>
+  </header>
+
+  <main class="hero">
+    <section class="hero-copy" aria-labelledby="hero-title">
+      <p class="kicker">Чёрная металлургия · Макет 1 из 3</p>
+      <h1 id="hero-title">Производство чугуна и стали в живом разрезе</h1>
+      <p class="lead">
+        Изучите процессы доменной плавки, классификацию чугунов и влияние углерода с примесями на свойства сплавов. Вращайте разрез домны мышью или выбирайте тепловую зону ниже.
+      </p>
+
+      <div class="cta-row">
+        <button type="button" class="btn-primary" id="hero-cta-btn">Открыть маршрут цеха</button>
+      </div>
+
+      <div class="zones-panel">
+        <p class="zones-label">Выберите зону доменной печи:</p>
+        <div class="zone-buttons" role="group" aria-label="Температурные зоны доменной печи">
+          <button type="button" class="zone-btn" data-zone="top" aria-pressed="false">
+            <span class="zone-name">Колошник</span>
+            <span class="zone-temp">200–600 °C</span>
+          </button>
+          <button type="button" class="zone-btn" data-zone="shaft" aria-pressed="false">
+            <span class="zone-name">Шахта и распар</span>
+            <span class="zone-temp">800–1000 °C</span>
+          </button>
+          <button type="button" class="zone-btn" data-zone="hearth" aria-pressed="true">
+            <span class="zone-name">Заплечики и горн</span>
+            <span class="zone-temp">1500–2000 °C</span>
+          </button>
+        </div>
+
+        <div class="reaction-readout" aria-live="polite">
+          <div class="reaction-head">
+            <span class="reaction-title" id="rx-title">Восстановление и образование чугуна</span>
+            <span class="reaction-zone-badge" id="rx-badge">Горн · 1500–2000 °C</span>
+          </div>
+          <p class="reaction-formula" id="rx-formula">3Fe + 2CO → Fe₃C + CO₂  |  C + O₂ → CO₂</p>
+          <p class="reaction-note" id="rx-note">
+            В горне скапливается жидкий чугун (2,14–4,5% C) и более лёгкий шлак, которые выпускаются через лётки.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero-stage" aria-label="Интерактивная 3D-сцена доменной печи">
+      <div class="canvas-wrap" id="canvas-wrap">
+        <canvas id="furnace-canvas" aria-label="Трёхмерная модель доменной печи в разрезе"></canvas>
+        <div class="webgl-fallback" id="webgl-fallback">
+          <p>Не удалось запустить WebGL-рендеринг на этом устройстве. Используйте современный браузер с аппаратным ускорением.</p>
+        </div>
+        <div class="stage-overlay">
+          <div class="stage-caption">
+            <strong>3D-разрез домны:</strong> потяните модель для осмотра футеровки, фурм и лёток
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="plan-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" data-open="false">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Маршрут лабораторной работы №5</h2>
+        <button type="button" class="btn-ghost" id="close-plan-btn" aria-label="Закрыть окно плана">Закрыть</button>
+      </div>
+      <ol class="modal-list">
+        <li><strong>Сырьё и изделия:</strong> железная руда (магнетит, гематит, гетит, мартит), флюсы, кокс и огнеупоры.</li>
+        <li><strong>Доменный процесс:</strong> восстановление оксидов железа в шахте и выпуск чугуна (2,14–4,5% C).</li>
+        <li><strong>Виды чугуна:</strong> передельный (80–90%), литейный (8–17%) и ферросплавы (2–3%).</li>
+        <li><strong>Мартеновская и конвертерная плавка:</strong> окисление примесей (C, Si, Mn, P) кислородом.</li>
+        <li><strong>Дуговая электропечь (ДСП):</strong> выплавка легированных сталей и вакуумное раскисление.</li>
+        <li><strong>Контроль знаний:</strong> ответы на 6 вопросов и интерактивный тест (варианты 1 и 2).</li>
+      </ol>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function loadFallbackIfNeeded() {
+      if (typeof window.THREE === 'undefined') {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+        s.onload = initApp;
+        s.onerror = function() {
+          document.getElementById('webgl-fallback').style.display = 'grid';
+        };
+        document.head.appendChild(s);
+      } else {
+        initApp();
+      }
+    })();
+
+    function initApp() {
+      var ZONES = {
+        top: {
+          title: 'Нагрев шихты и начало восстановления',
+          badge: 'Колошник · 200–600 °C',
+          formula: 'Fe₂O₃ → Fe₃O₄ → FeO  |  CO₂ + C → 2CO',
+          note: 'Через засыпной аппарат подаются руда, флюс и кокс. Отходящий колошниковый газ (CO₂, N₂) уходит по газоотводу.',
+          camY: 2.3,
+          lookY: 1.55,
+          glowTop: 0.45,
+          glowShaft: 0.6,
+          glowHearth: 1.2
+        },
+        shaft: {
+          title: 'Восстановление железа и шлакообразование',
+          badge: 'Шахта и распар · 800–1000 °C',
+          formula: 'FeO + CO → Fe + CO₂  |  CaCO₃ → CaO + CO₂  |  CaO + SiO₂ → CaSiO₃',
+          note: 'Пустая порода соединяется с флюсом в легкоплавкий шлак, а железо активно восстанавливается газом CO.',
+          camY: 0.7,
+          lookY: 0.1,
+          glowTop: 0.15,
+          glowShaft: 1.35,
+          glowHearth: 1.4
+        },
+        hearth: {
+          title: 'Восстановление и образование чугуна',
+          badge: 'Горн · 1500–2000 °C',
+          formula: '3Fe + 2CO → Fe₃C + CO₂  |  C + O₂ → CO₂',
+          note: 'В горне скапливается жидкий чугун (2,14–4,5% C) и более лёгкий шлак, которые выпускаются через лётки.',
+          camY: -0.75,
+          lookY: -1.1,
+          glowTop: 0.1,
+          glowShaft: 0.65,
+          glowHearth: 2.3
+        }
+      };
+
+      var modal = document.getElementById('plan-modal');
+      var openBtn = document.getElementById('open-plan-btn');
+      var ctaBtn = document.getElementById('hero-cta-btn');
+      var closeBtn = document.getElementById('close-plan-btn');
+      var lastFocused = null;
+
+      function openModal() {
+        lastFocused = document.activeElement;
+        modal.setAttribute('data-open', 'true');
+        closeBtn.focus();
+      }
+
+      function closeModal() {
+        modal.setAttribute('data-open', 'false');
+        if (lastFocused) lastFocused.focus();
+      }
+
+      openBtn.addEventListener('click', openModal);
+      ctaBtn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.getAttribute('data-open') === 'true') closeModal();
+      });
+
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var isPaused = reducedMotion;
+      var motionBtn = document.getElementById('toggle-motion-btn');
+      function syncMotionBtn() {
+        motionBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+        motionBtn.textContent = isPaused ? 'Возобновить 3D' : 'Пауза 3D';
+      }
+      syncMotionBtn();
+      motionBtn.addEventListener('click', function() {
+        isPaused = !isPaused;
+        syncMotionBtn();
+      });
+
+      var canvas = document.getElementById('furnace-canvas');
+      var wrap = document.getElementById('canvas-wrap');
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      } catch (err) {
+        document.getElementById('webgl-fallback').style.display = 'grid';
+        return;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      camera.position.set(0.3, -0.4, 8.2);
+
+      // Procedural refractory brick texture
+      function makeBrickTexture() {
+        var c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#4a352a';
+        ctx.fillRect(0, 0, 256, 256);
+        var rows = 16;
+        var rowH = 256 / rows;
+        for (var r = 0; r < rows; r++) {
+          var offset = (r % 2) * 32;
+          for (var x = -32; x < 256; x += 64) {
+            var shade = 58 + ((r * 13 + x * 7) % 24);
+            ctx.fillStyle = 'rgb(' + (shade + 22) + ',' + shade + ',' + (shade - 14) + ')';
+            ctx.fillRect(x + offset + 2, r * rowH + 2, 60, rowH - 4);
+          }
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 5);
+        return tex;
+      }
+
+      // Soft ground shadow disc
+      function makeFloorShadow() {
+        var c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        var ctx = c.getContext('2d');
+        var g = ctx.createRadialGradient(128, 128, 16, 128, 128, 124);
+        g.addColorStop(0, 'rgba(0,0,0,0.68)');
+        g.addColorStop(0.6, 'rgba(0,0,0,0.22)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 256);
+        var tex = new THREE.CanvasTexture(c);
+        var geo = new THREE.PlaneGeometry(7.2, 7.2);
+        var mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+        var mesh = new THREE.Mesh(geo, mat);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.y = -2.35;
+        return mesh;
+      }
+
+      // Lighting
+      var hemi = new THREE.HemisphereLight(0xd9e4f5, 0x2a1408, 0.9);
+      scene.add(hemi);
+
+      var keyLight = new THREE.DirectionalLight(0xfff0dd, 1.35);
+      keyLight.position.set(5, 7, 6);
+      keyLight.castShadow = true;
+      scene.add(keyLight);
+
+      var rimLight = new THREE.DirectionalLight(0x6b8cff, 0.55);
+      rimLight.position.set(-6, 3, -5);
+      scene.add(rimLight);
+
+      var hearthLight = new THREE.PointLight(0xff5a00, 3.2, 8.5);
+      hearthLight.position.set(0, -1.35, 0.5);
+      scene.add(hearthLight);
+
+      scene.add(makeFloorShadow());
+
+      var furnaceGroup = new THREE.Group();
+      scene.add(furnaceGroup);
+
+      // Materials
+      var shellMat = new THREE.MeshStandardMaterial({
+        color: 0x3b4252,
+        metalness: 0.78,
+        roughness: 0.34,
+        side: THREE.DoubleSide
+      });
+      var darkSteelMat = new THREE.MeshStandardMaterial({
+        color: 0x20242c,
+        metalness: 0.85,
+        roughness: 0.4
+      });
+      var brickMat = new THREE.MeshStandardMaterial({
+        map: makeBrickTexture(),
+        roughness: 0.88,
+        metalness: 0.08,
+        side: THREE.DoubleSide
+      });
+      var upperBurdenMat = new THREE.MeshStandardMaterial({
+        color: 0x454a54,
+        roughness: 0.9,
+        metalness: 0.15,
+        emissive: new THREE.Color(0xff4500),
+        emissiveIntensity: 0.12
+      });
+      var midBurdenMat = new THREE.MeshStandardMaterial({
+        color: 0x5c240a,
+        roughness: 0.75,
+        emissive: new THREE.Color(0xff5200),
+        emissiveIntensity: 0.85
+      });
+      var ironPoolMat = new THREE.MeshStandardMaterial({
+        color: 0xff922b,
+        roughness: 0.25,
+        emissive: new THREE.Color(0xff6b1a),
+        emissiveIntensity: 2.1
+      });
+      var slagPoolMat = new THREE.MeshStandardMaterial({
+        color: 0xd9480f,
+        roughness: 0.45,
+        emissive: new THREE.Color(0xe8590c),
+        emissiveIntensity: 1.1
+      });
+
+      // Outer blast furnace profile (cutaway 225 degrees)
+      var outerPts = [
+        new THREE.Vector2(1.42, -2.2),
+        new THREE.Vector2(1.42, -1.2),
+        new THREE.Vector2(1.62, -0.55),
+        new THREE.Vector2(1.62, -0.15),
+        new THREE.Vector2(1.12, 1.55),
+        new THREE.Vector2(1.18, 2.05),
+        new THREE.Vector2(0.85, 2.25)
+      ];
+      var outerGeo = new THREE.LatheGeometry(outerPts, 48, Math.PI * 0.42, Math.PI * 1.25);
+      var outerShell = new THREE.Mesh(outerGeo, shellMat);
+      outerShell.castShadow = true;
+      furnaceGroup.add(outerShell);
+
+      // Inner refractory lining (slightly smaller radius, matching cutaway)
+      var innerPts = [
+        new THREE.Vector2(1.12, -2.05),
+        new THREE.Vector2(1.12, -1.2),
+        new THREE.Vector2(1.34, -0.55),
+        new THREE.Vector2(1.34, -0.15),
+        new THREE.Vector2(0.88, 1.55),
+        new THREE.Vector2(0.92, 1.95)
+      ];
+      var innerGeo = new THREE.LatheGeometry(innerPts, 48, Math.PI * 0.42, Math.PI * 1.25);
+      var innerLining = new THREE.Mesh(innerGeo, brickMat);
+      furnaceGroup.add(innerLining);
+
+      // Solid bottom hearth block (лещадь)
+      var hearthBase = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.52, 0.36, 40), darkSteelMat);
+      hearthBase.position.y = -2.18;
+      furnaceGroup.add(hearthBase);
+
+      // Molten pig iron pool (чугун) + slag layer (шлак)
+      var ironPool = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.42, 36), ironPoolMat);
+      ironPool.position.y = -1.78;
+      furnaceGroup.add(ironPool);
+
+      var slagLayer = new THREE.Mesh(new THREE.CylinderGeometry(1.14, 1.11, 0.22, 36), slagPoolMat);
+      slagLayer.position.y = -1.45;
+      furnaceGroup.add(slagLayer);
+
+      // Glowing reduction shaft zones (шихта)
+      var midZone = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.28, 1.15, 32), midBurdenMat);
+      midZone.position.y = -0.75;
+      furnaceGroup.add(midZone);
+
+      var upperZone = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 1.04, 1.35, 32), upperBurdenMat);
+      upperZone.position.y = 0.52;
+      furnaceGroup.add(upperZone);
+
+      // Bustle pipe (кольцевой воздухопровод) & tuyeres (фурмы)
+      var bustle = new THREE.Mesh(new THREE.TorusGeometry(1.76, 0.13, 14, 48), darkSteelMat);
+      bustle.rotation.x = Math.PI / 2;
+      bustle.position.y = -0.82;
+      furnaceGroup.add(bustle);
+
+      for (var t = 0; t < 8; t++) {
+        var ang = (t / 8) * Math.PI * 2;
+        // Leave front cutaway unobstructed
+        if (ang > 0.25 && ang < 2.55) continue;
+        var tuyere = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.55, 12), shellMat);
+        tuyere.position.set(Math.cos(ang) * 1.48, -1.02, Math.sin(ang) * 1.48);
+        tuyere.rotation.z = Math.cos(ang) * 0.45;
+        tuyere.rotation.x = -Math.sin(ang) * 0.45;
+        furnaceGroup.add(tuyere);
+      }
+
+      // Structural support columns around perimeter
+      for (var s = 0; s < 4; s++) {
+        var sang = Math.PI * 0.52 + s * (Math.PI * 0.36);
+        var col = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 2.1, 12), darkSteelMat);
+        col.position.set(Math.cos(sang) * 1.68, -1.25, Math.sin(sang) * 1.68);
+        furnaceGroup.add(col);
+      }
+
+      // Tapping spouts (чугунная и шлаковая лётки)
+      var ironSpout = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 0.26), darkSteelMat);
+      ironSpout.position.set(-1.55, -1.85, 0.25);
+      ironSpout.rotation.z = 0.14;
+      furnaceGroup.add(ironSpout);
+
+      var ironStream = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.06, 0.14), ironPoolMat);
+      ironStream.position.set(-1.56, -1.78, 0.25);
+      ironStream.rotation.z = 0.14;
+      furnaceGroup.add(ironStream);
+
+      var slagSpout = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.13, 0.22), darkSteelMat);
+      slagSpout.position.set(1.5, -1.52, -0.2);
+      slagSpout.rotation.z = -0.14;
+      furnaceGroup.add(slagSpout);
+
+      // Top charging bell-and-hopper (засыпной аппарат и колошник)
+      var hopper = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.52, 0.55, 32), shellMat);
+      hopper.position.y = 2.48;
+      furnaceGroup.add(hopper);
+
+      var bigBell = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.38, 32), darkSteelMat);
+      bigBell.position.y = 1.98;
+      furnaceGroup.add(bigBell);
+
+      var gasPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.35, 16), shellMat);
+      gasPipe.position.set(-1.1, 2.25, -0.35);
+      gasPipe.rotation.z = 1.15;
+      furnaceGroup.add(gasPipe);
+
+      // Instanced ember sparks rising in the shaft
+      var sparkCount = 85;
+      var sparkGeo = new THREE.SphereGeometry(0.032, 6, 6);
+      var sparkMat = new THREE.MeshBasicMaterial({ color: 0xffa94d });
+      var sparks = new THREE.InstancedMesh(sparkGeo, sparkMat, sparkCount);
+      var sparkData = [];
+      var dummy = new THREE.Object3D();
+      for (var i = 0; i < sparkCount; i++) {
+        sparkData.push({
+          angle: Math.random() * Math.PI * 2,
+          radius: 0.2 + Math.random() * 0.72,
+          y: -1.6 + Math.random() * 3.2,
+          speed: 0.45 + Math.random() * 0.9,
+          scale: 0.6 + Math.random() * 0.9
+        });
+      }
+      furnaceGroup.add(sparks);
+
+      // Interaction state
+      var targetRotY = -0.38;
+      var currentRotY = -0.38;
+      var targetRotX = 0.08;
+      var currentRotX = 0.08;
+      var targetCamY = ZONES.hearth.camY;
+      var targetLookY = ZONES.hearth.lookY;
+      var currentCamY = targetCamY;
+      var currentLookY = targetLookY;
+
+      var activeZone = ZONES.hearth;
+      var isDragging = false;
+      var lastX = 0;
+      var lastY = 0;
+
+      canvas.addEventListener('pointerdown', function(e) {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', function(e) {
+        if (!isDragging) return;
+        var dx = e.clientX - lastX;
+        var dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        targetRotY += dx * 0.009;
+        targetRotX = Math.max(-0.28, Math.min(0.42, targetRotX + dy * 0.005));
+      });
+      canvas.addEventListener('pointerup', function() { isDragging = false; });
+      canvas.addEventListener('pointercancel', function() { isDragging = false; });
+
+      // Zone buttons
+      var zoneBtns = document.querySelectorAll('.zone-btn');
+      var rxTitle = document.getElementById('rx-title');
+      var rxBadge = document.getElementById('rx-badge');
+      var rxFormula = document.getElementById('rx-formula');
+      var rxNote = document.getElementById('rx-note');
+
+      zoneBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var key = btn.getAttribute('data-zone');
+          activeZone = ZONES[key];
+          zoneBtns.forEach(function(b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          rxTitle.textContent = activeZone.title;
+          rxBadge.textContent = activeZone.badge;
+          rxFormula.textContent = activeZone.formula;
+          rxNote.textContent = activeZone.note;
+          targetCamY = activeZone.camY;
+          targetLookY = activeZone.lookY;
+        });
+      });
+
+      function resize() {
+        var w = wrap.clientWidth;
+        var h = wrap.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.position.z = w < 520 ? 9.4 : 7.8;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      var clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        var dt = Math.min(clock.getDelta(), 0.05);
+
+        if (!isPaused && !isDragging) {
+          targetRotY += dt * 0.16;
+        }
+
+        currentRotY += (targetRotY - currentRotY) * 0.08;
+        currentRotX += (targetRotX - currentRotX) * 0.08;
+        furnaceGroup.rotation.y = currentRotY;
+        furnaceGroup.rotation.x = currentRotX;
+
+        currentCamY += (targetCamY - currentCamY) * 0.06;
+        currentLookY += (targetLookY - currentLookY) * 0.06;
+        camera.position.y = currentCamY;
+        camera.lookAt(0, currentLookY, 0);
+
+        upperBurdenMat.emissiveIntensity += (activeZone.glowTop - upperBurdenMat.emissiveIntensity) * 0.08;
+        midBurdenMat.emissiveIntensity += (activeZone.glowShaft - midBurdenMat.emissiveIntensity) * 0.08;
+        ironPoolMat.emissiveIntensity += (activeZone.glowHearth - ironPoolMat.emissiveIntensity) * 0.08;
+        hearthLight.intensity = 2.4 + Math.sin(clock.elapsedTime * 3.5) * (isPaused ? 0 : 0.35);
+
+        for (var i = 0; i < sparkCount; i++) {
+          var sp = sparkData[i];
+          if (!isPaused) {
+            sp.y += sp.speed * dt;
+            sp.angle += dt * 0.6;
+            if (sp.y > 1.75) sp.y = -1.6;
+          }
+          dummy.position.set(
+            Math.cos(sp.angle) * sp.radius,
+            sp.y,
+            Math.sin(sp.angle) * sp.radius
+          );
+          var s = sp.scale * (1 - (sp.y + 1.6) / 4.0);
+          dummy.scale.setScalar(Math.max(0.15, s));
+          dummy.updateMatrix();
+          sparks.setMatrixAt(i, dummy.matrix);
+        }
+        sparks.instanceMatrix.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+  </script>
+</body>
+</html>

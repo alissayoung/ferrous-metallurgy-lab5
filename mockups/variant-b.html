@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вариант B: Инженерный чертёж, который оживает | Лабораторная №5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,600;0,7..72,700;1,7..72,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #F4F2EC;
+      --card: #FFFFFF;
+      --rule: #D5D1C7;
+      --ink: #16181C;
+      --ink-muted: #4B515B;
+      --accent: #C84312;
+      --accent-hover: #A8350B;
+      --accent-ink: #FFFFFF;
+      --blueprint: #1D4ED8;
+      --focus-ring: #1D4ED8;
+      --font-serif: 'Literata', Georgia, serif;
+      --font-sans: 'IBM Plex Sans', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --radius: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button, a[href], [role="button"] {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .titleblock-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px clamp(16px, 4vw, 48px);
+      border-bottom: 1px solid var(--rule);
+      background: var(--card);
+    }
+
+    .stamp {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .stamp-code {
+      padding: 4px 8px;
+      border: 1px solid var(--ink);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      min-height: 44px;
+      padding: 9px 15px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--ink);
+      background: var(--card);
+    }
+
+    .btn-outline[aria-pressed="true"] {
+      border-color: var(--blueprint);
+      color: var(--blueprint);
+      background: #EFF6FF;
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+      min-height: calc(100dvh - 73px);
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    .editorial-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding: clamp(24px, 4.5vw, 52px) clamp(16px, 4vw, 48px);
+      border-right: 1px solid var(--rule);
+    }
+
+    .doc-index {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.9rem, 3.4vw, 3.15rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .summary {
+      margin: 0;
+      max-width: 52ch;
+      font-size: 1.02rem;
+      color: var(--ink-muted);
+    }
+
+    .mode-switch {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: var(--radius);
+      border: 1px solid var(--rule);
+      background: var(--card);
+      max-width: 390px;
+    }
+
+    .mode-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .mode-btn[data-mode="blueprint"][aria-pressed="true"] {
+      background: var(--blueprint);
+      color: #FFFFFF;
+    }
+
+    .phases-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .phases-label {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .phase-btn {
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--ink);
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .phase-btn:hover {
+      border-color: var(--ink);
+    }
+
+    .phase-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: #FFF4EF;
+      color: var(--accent);
+    }
+
+    .phase-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .spec-card {
+      padding: 16px 18px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .spec-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .spec-meta strong {
+      color: var(--ink);
+    }
+
+    .spec-formula {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .spec-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .cta-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-accent {
+      min-height: 48px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: background-color 180ms ease;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+    }
+
+    .studio-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 500px;
+      background: linear-gradient(180deg, #F9F8F4 0%, #ECE9DF 100%);
+      transition: background 350ms ease;
+    }
+
+    .studio-col[data-blueprint="true"] {
+      background: #F4F7FC;
+    }
+
+    .canvas-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 460px;
+      touch-action: pan-y;
+    }
+
+    #converter-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #converter-canvas:active {
+      cursor: grabbing;
+    }
+
+    .blueprint-callouts {
+      position: absolute;
+      inset: 20px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 280ms ease;
+    }
+
+    .studio-col[data-blueprint="true"] .blueprint-callouts {
+      opacity: 1;
+    }
+
+    .callout-tag {
+      position: absolute;
+      padding: 5px 9px;
+      border: 1px solid var(--blueprint);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--blueprint);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      border-radius: 4px;
+    }
+
+    .tag-lance { top: 8%; left: 6%; }
+    .tag-lining { top: 44%; right: 6%; }
+    .tag-trunnion { bottom: 16%; left: 6%; }
+
+    .stage-footer {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .stage-note {
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .fallback-box {
+      position: absolute;
+      inset: 24px;
+      display: none;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      background: var(--card);
+      border: 1px dashed var(--rule);
+      border-radius: var(--radius);
+      color: var(--ink-muted);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(22, 24, 28, 0.65);
+    }
+
+    .drawer-backdrop[data-open="true"] {
+      display: flex;
+    }
+
+    .drawer-card {
+      width: 100%;
+      max-width: 600px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      padding: 28px;
+      background: var(--card);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+    }
+
+    .drawer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .drawer-top h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+    }
+
+    .drawer-list {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--ink-muted);
+    }
+
+    .drawer-list strong {
+      color: var(--ink);
+    }
+
+    @media (max-width: 960px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .editorial-col {
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+      }
+      .studio-col, .canvas-stage {
+        min-height: 420px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .phase-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="titleblock-header">
+    <div class="stamp">
+      <span class="stamp-code">ЛАБ. 05</span>
+      <span>ЧЁРНАЯ МЕТАЛЛУРГИЯ · ВАРИАНТ B</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-outline" id="open-program-btn">Программа работы</button>
+      <button type="button" class="btn-outline" id="pause-3d-btn" aria-pressed="false">Пауза 3D</button>
+    </div>
+  </header>
+
+  <main class="split-layout">
+    <section class="editorial-col" aria-labelledby="main-heading">
+      <p class="doc-index">Интерактивный чертёж · Конвертерный передел</p>
+      <h1 id="main-heading">От руды к стали: <em>чертёж, который оживает</em></h1>
+      <p class="summary">
+        Переключайте 3D-макет в изометрический чертёж и управляйте наклоном кислородного конвертера по четырём стадиям плавки.
+      </p>
+
+      <div class="mode-switch" role="group" aria-label="Режим отображения модели">
+        <button type="button" class="mode-btn" data-mode="solid" aria-pressed="true">3D-макет</button>
+        <button type="button" class="mode-btn" data-mode="blueprint" aria-pressed="false">Чертёж (Wireframe)</button>
+      </div>
+
+      <div class="phases-block">
+        <p class="phases-label">Стадии работы кислородного конвертера (поворот до 360°):</p>
+        <div class="phase-grid" role="group" aria-label="Стадии цикла конвертера">
+          <button type="button" class="phase-btn" data-phase="1" aria-pressed="false">
+            <span>Загрузка скрапа и чугуна</span>
+            <span class="phase-num">01</span>
+          </button>
+          <button type="button" class="phase-btn" data-phase="2" aria-pressed="true">
+            <span>Продувка кислородом O₂</span>
+            <span class="phase-num">02</span>
+          </button>
+          <button type="button" class="phase-btn" data-phase="3" aria-pressed="false">
+            <span>Выпуск готовой стали</span>
+            <span class="phase-num">03</span>
+          </button>
+          <button type="button" class="phase-btn" data-phase="4" aria-pressed="false">
+            <span>Слив шлака в чашу</span>
+            <span class="phase-num">04</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="spec-card" aria-live="polite">
+        <div class="spec-meta">
+          <span>Вместимость: <strong>130–350 т</strong></span>
+          <span>Цикл плавки: <strong>25–30 мин</strong></span>
+          <span>Режим: <strong id="phase-status">Продувка O₂</strong></span>
+        </div>
+        <p class="spec-formula" id="phase-formula">2Fe + O₂ = 2FeO  |  FeO + C = Fe + CO  |  2FeO + Si = 2Fe + SiO₂</p>
+        <p class="spec-desc" id="phase-desc">
+          Кислородная фурма опускается сверху, окисляя избыточный углерод, кремний, марганец и фосфор жидкого чугуна.
+        </p>
+      </div>
+
+      <div class="cta-bar">
+        <button type="button" class="btn-accent" id="open-program-cta">Открыть разделы лаборатории</button>
+      </div>
+    </section>
+
+    <section class="studio-col" id="studio-col" data-blueprint="false" aria-label="3D-сцена кислородного конвертера">
+      <div class="canvas-stage" id="canvas-stage">
+        <canvas id="converter-canvas" aria-label="Трёхмерная модель кислородного конвертера"></canvas>
+        <div class="blueprint-callouts" aria-hidden="true">
+          <div class="callout-tag tag-lance">Фурма O₂ (верт. подача)</div>
+          <div class="callout-tag tag-lining">Огнеупорная футеровка + стальной кожух</div>
+          <div class="callout-tag tag-trunnion">Цапфа и механизм поворота 360°</div>
+        </div>
+        <div class="fallback-box" id="fallback-box">
+          <p>WebGL недоступен в текущем окружении. Откройте страницу в современном браузере с поддержкой 3D.</p>
+        </div>
+        <div class="stage-footer">
+          <div class="stage-note">Крутите конвертер мышью или переключайте фазы слева</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="drawer-backdrop" id="program-modal" role="dialog" aria-modal="true" aria-labelledby="program-title" data-open="false">
+    <div class="drawer-card">
+      <div class="drawer-top">
+        <h2 id="program-title">Разделы лабораторной работы №5</h2>
+        <button type="button" class="btn-outline" id="close-program-btn">Закрыть</button>
+      </div>
+      <ol class="drawer-list">
+        <li><strong>Сырьё металлургии:</strong> руда, флюсы, кокс (T = 1000 °C), огнеупоры (не ниже 1580 °C).</li>
+        <li><strong>Доменная плавка чугуна:</strong> устройство печи, зоны 200–2000 °C, виды чугуна.</li>
+        <li><strong>Мартеновские печи:</strong> регенераторы, вместимость 200–900 т, длительность плавки 3–12 ч.</li>
+        <li><strong>Кислородный конвертер:</strong> вместимость 130–350 т, плавка за 25–30 минут, реакции окисления.</li>
+        <li><strong>Электродуговые печи:</strong> 0,5–400 т, графитовые электроды, вакуумное раскисление.</li>
+        <li><strong>Самопроверка:</strong> 6 вопросов по теме и тестовый бланк на 2 варианта.</li>
+      </ol>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function boot() {
+      if (typeof window.THREE === 'undefined') {
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+        s.onload = initConverterApp;
+        s.onerror = function() {
+          document.getElementById('fallback-box').style.display = 'grid';
+        };
+        document.head.appendChild(s);
+      } else {
+        initConverterApp();
+      }
+    })();
+
+    function initConverterApp() {
+      var PHASES = {
+        1: {
+          status: '01 · Загрузка скрапа и чугуна',
+          tiltZ: 0.68,
+          lanceY: 2.35,
+          jetScale: 0,
+          formula: 'Шихта: жидкий передельный чугун (М-1, М-2) + стальной скрап',
+          desc: 'Корпус конвертера наклоняется для завалки металлического лома и заливки горячего жидкого чугуна из ковша.'
+        },
+        2: {
+          status: '02 · Продувка кислородом O₂',
+          tiltZ: 0,
+          lanceY: 0.95,
+          jetScale: 1,
+          formula: '2Fe + O₂ = 2FeO  |  FeO + C = Fe + CO  |  2FeO + Si = 2Fe + SiO₂',
+          desc: 'Кислородная фурма опускается сверху, окисляя избыточный углерод, кремний, марганец и фосфор жидкого чугуна.'
+        },
+        3: {
+          status: '03 · Выпуск готовой стали',
+          tiltZ: -1.52,
+          lanceY: 2.35,
+          jetScale: 0,
+          formula: '5FeO + 2P = 5Fe + P₂O₅  |  Готовая сталь: < 2,14% C',
+          desc: 'После окончания продувки конвертер поворачивается к сталеразливочному ковшу для слива стали через сталевыпускное отверстие.'
+        },
+        4: {
+          status: '04 · Слив шлака в чашу',
+          tiltZ: 1.72,
+          lanceY: 2.35,
+          jetScale: 0,
+          formula: 'Удаление окислов SiO₂, MnO, P₂O₅ в шлаковую чашу',
+          desc: 'Агрегат наклоняется в противоположную сторону, чтобы освободить горловину от отработанного шлака перед новой плавкой.'
+        }
+      };
+
+      var modal = document.getElementById('program-modal');
+      var lastBtn = null;
+      function openModal() {
+        lastBtn = document.activeElement;
+        modal.setAttribute('data-open', 'true');
+        document.getElementById('close-program-btn').focus();
+      }
+      function closeModal() {
+        modal.setAttribute('data-open', 'false');
+        if (lastBtn) lastBtn.focus();
+      }
+      document.getElementById('open-program-btn').addEventListener('click', openModal);
+      document.getElementById('open-program-cta').addEventListener('click', openModal);
+      document.getElementById('close-program-btn').addEventListener('click', closeModal);
+      modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.getAttribute('data-open') === 'true') closeModal();
+      });
+
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var isPaused = reducedMotion;
+      var pauseBtn = document.getElementById('pause-3d-btn');
+      function syncPause() {
+        pauseBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+        pauseBtn.textContent = isPaused ? 'Возобновить 3D' : 'Пауза 3D';
+      }
+      syncPause();
+      pauseBtn.addEventListener('click', function() {
+        isPaused = !isPaused;
+        syncPause();
+      });
+
+      var canvas = document.getElementById('converter-canvas');
+      var stage = document.getElementById('canvas-stage');
+      var studioCol = document.getElementById('studio-col');
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      } catch (e) {
+        document.getElementById('fallback-box').style.display = 'grid';
+        return;
+      }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+      camera.position.set(0.4, 0.85, 8.2);
+      camera.lookAt(0, 0.15, 0);
+
+      // Studio lighting
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xd6cfc2, 1.05));
+      var dir = new THREE.DirectionalLight(0xfffcf5, 1.25);
+      dir.position.set(4.5, 6.5, 5.5);
+      dir.castShadow = true;
+      scene.add(dir);
+      var back = new THREE.DirectionalLight(0xcbd8f0, 0.6);
+      back.position.set(-5, 3, -4);
+      scene.add(back);
+
+      // Soft studio floor shadow
+      function makeShadowDisc() {
+        var c = document.createElement('canvas');
+        c.width = 256; c.height = 256;
+        var ctx = c.getContext('2d');
+        var g = ctx.createRadialGradient(128, 128, 18, 128, 128, 122);
+        g.addColorStop(0, 'rgba(22,24,28,0.28)');
+        g.addColorStop(0.65, 'rgba(22,24,28,0.08)');
+        g.addColorStop(1, 'rgba(22,24,28,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 256);
+        var tex = new THREE.CanvasTexture(c);
+        var mesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(6.8, 6.8),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+        );
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.y = -2.05;
+        return mesh;
+      }
+      scene.add(makeShadowDisc());
+
+      var root = new THREE.Group();
+      scene.add(root);
+
+      // Materials + Blueprint lines store
+      var solidMat = new THREE.MeshStandardMaterial({
+        color: 0x3b4958,
+        metalness: 0.72,
+        roughness: 0.36,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 1
+      });
+      var standMat = new THREE.MeshStandardMaterial({
+        color: 0x262d36,
+        metalness: 0.65,
+        roughness: 0.45,
+        transparent: true,
+        opacity: 1
+      });
+      var brickMat = new THREE.MeshStandardMaterial({
+        color: 0xb84a27,
+        roughness: 0.85,
+        metalness: 0.08,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 1
+      });
+      var meltMat = new THREE.MeshStandardMaterial({
+        color: 0xffb347,
+        emissive: new THREE.Color(0xff5e14),
+        emissiveIntensity: 1.5,
+        roughness: 0.3,
+        transparent: true,
+        opacity: 1
+      });
+      var lanceMat = new THREE.MeshStandardMaterial({
+        color: 0xd0d5dd,
+        metalness: 0.88,
+        roughness: 0.2,
+        transparent: true,
+        opacity: 1
+      });
+      var lineMat = new THREE.LineBasicMaterial({
+        color: 0x1D4ED8,
+        transparent: true,
+        opacity: 0
+      });
+
+      function addWithBlueprint(mesh, parent) {
+        parent.add(mesh);
+        var edges = new THREE.EdgesGeometry(mesh.geometry, 22);
+        var lines = new THREE.LineSegments(edges, lineMat);
+        mesh.add(lines);
+        return mesh;
+      }
+
+      // Twin pedestals (опорные стойки и цапфы)
+      var standGroup = new THREE.Group();
+      root.add(standGroup);
+      [-1.55, 1.55].forEach(function(zPos) {
+        var legA = new THREE.Mesh(new THREE.BoxGeometry(0.38, 2.25, 0.32), standMat);
+        legA.position.set(0, -0.92, zPos);
+        addWithBlueprint(legA, standGroup);
+
+        var foot = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.18, 0.52), standMat);
+        foot.position.set(0, -1.96, zPos);
+        addWithBlueprint(foot, standGroup);
+      });
+
+      // Gear drive box on back trunnion
+      var gearBox = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.42, 24), standMat);
+      gearBox.rotation.x = Math.PI / 2;
+      gearBox.position.set(0, 0.05, -1.92);
+      addWithBlueprint(gearBox, standGroup);
+
+      // Tilting converter vessel assembly
+      var vesselPivot = new THREE.Group();
+      vesselPivot.position.y = 0.05;
+      root.add(vesselPivot);
+
+      // Trunnion ring & axle
+      var trunnionRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.11, 14, 40), standMat);
+      trunnionRing.rotation.x = Math.PI / 2;
+      addWithBlueprint(trunnionRing, vesselPivot);
+
+      var axle = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 3.6, 16), lanceMat);
+      axle.rotation.x = Math.PI / 2;
+      addWithBlueprint(axle, vesselPivot);
+
+      // Pear-shaped outer steel shell (cutaway 225 deg)
+      var shellPts = [
+        new THREE.Vector2(0.01, -1.35),
+        new THREE.Vector2(0.88, -1.28),
+        new THREE.Vector2(1.12, -0.65),
+        new THREE.Vector2(1.12, 0.42),
+        new THREE.Vector2(0.62, 1.25),
+        new THREE.Vector2(0.66, 1.38)
+      ];
+      var shellGeo = new THREE.LatheGeometry(shellPts, 36, Math.PI * 0.42, Math.PI * 1.28);
+      var vesselShell = new THREE.Mesh(shellGeo, solidMat);
+      addWithBlueprint(vesselShell, vesselPivot);
+
+      // Refractory lining (огнеупорная футеровка)
+      var linPts = [
+        new THREE.Vector2(0.01, -1.16),
+        new THREE.Vector2(0.72, -1.1),
+        new THREE.Vector2(0.92, -0.62),
+        new THREE.Vector2(0.92, 0.38),
+        new THREE.Vector2(0.48, 1.18)
+      ];
+      var linGeo = new THREE.LatheGeometry(linPts, 36, Math.PI * 0.42, Math.PI * 1.28);
+      var vesselLining = new THREE.Mesh(linGeo, brickMat);
+      addWithBlueprint(vesselLining, vesselPivot);
+
+      // Molten steel bath inside
+      var meltBath = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.68, 0.56, 28), meltMat);
+      meltBath.position.y = -0.78;
+      vesselPivot.add(meltBath);
+
+      // Tapping hole collar (сталевыпускное отверстие)
+      var tapCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 0.32, 16), lanceMat);
+      tapCollar.rotation.z = Math.PI / 2;
+      tapCollar.position.set(0.95, 0.72, 0);
+      addWithBlueprint(tapCollar, vesselPivot);
+
+      // Retractable vertical oxygen lance (фурма)
+      var lanceGroup = new THREE.Group();
+      lanceGroup.position.y = 0.95;
+      root.add(lanceGroup);
+
+      var lancePipe = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 2.5, 16), lanceMat);
+      lancePipe.position.y = 1.25;
+      addWithBlueprint(lancePipe, lanceGroup);
+
+      var jetMat = new THREE.MeshBasicMaterial({
+        color: 0xff7b29,
+        transparent: true,
+        opacity: 0.75
+      });
+      var jetCone = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.15, 20), jetMat);
+      jetCone.position.y = -0.55;
+      lanceGroup.add(jetCone);
+
+      // State & animation variables
+      var blueprintMode = false;
+      var targetTiltZ = PHASES[2].tiltZ;
+      var targetLanceY = PHASES[2].lanceY;
+      var targetJet = PHASES[2].jetScale;
+      var targetYaw = -0.45;
+      var currentYaw = -0.45;
+      var isDragging = false;
+      var prevX = 0;
+
+      canvas.addEventListener('pointerdown', function(e) {
+        isDragging = true;
+        prevX = e.clientX;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', function(e) {
+        if (!isDragging) return;
+        targetYaw += (e.clientX - prevX) * 0.009;
+        prevX = e.clientX;
+      });
+      canvas.addEventListener('pointerup', function() { isDragging = false; });
+      canvas.addEventListener('pointercancel', function() { isDragging = false; });
+
+      // Mode switch (Solid vs Blueprint)
+      var modeBtns = document.querySelectorAll('.mode-btn');
+      modeBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          blueprintMode = btn.getAttribute('data-mode') === 'blueprint';
+          studioCol.setAttribute('data-blueprint', blueprintMode ? 'true' : 'false');
+          modeBtns.forEach(function(b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+        });
+      });
+
+      // Phase buttons
+      var phaseBtns = document.querySelectorAll('.phase-btn');
+      var statusEl = document.getElementById('phase-status');
+      var formulaEl = document.getElementById('phase-formula');
+      var descEl = document.getElementById('phase-desc');
+
+      phaseBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var p = PHASES[btn.getAttribute('data-phase')];
+          phaseBtns.forEach(function(b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          statusEl.textContent = p.status;
+          formulaEl.textContent = p.formula;
+          descEl.textContent = p.desc;
+          targetTiltZ = p.tiltZ;
+          targetLanceY = p.lanceY;
+          targetJet = p.jetScale;
+        });
+      });
+
+      function resize() {
+        var w = stage.clientWidth;
+        var h = stage.clientHeight;
+        if (w <= 0 || h <= 0) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.position.z = w < 520 ? 9.4 : 7.9;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      var clock = new THREE.Clock();
+      function tick() {
+        requestAnimationFrame(tick);
+        var dt = Math.min(clock.getDelta(), 0.05);
+
+        if (!isPaused && !isDragging) {
+          targetYaw += dt * 0.14;
+        }
+        currentYaw += (targetYaw - currentYaw) * 0.08;
+        root.rotation.y = currentYaw;
+
+        vesselPivot.rotation.z += (targetTiltZ - vesselPivot.rotation.z) * 0.08;
+        lanceGroup.position.y += (targetLanceY - lanceGroup.position.y) * 0.08;
+
+        var jetTargetOpacity = blueprintMode ? 0.15 : 0.72 * targetJet;
+        jetCone.scale.y += (Math.max(0.01, targetJet) - jetCone.scale.y) * 0.1;
+        jetMat.opacity += (jetTargetOpacity - jetMat.opacity) * 0.1;
+        jetCone.visible = jetMat.opacity > 0.03;
+
+        // Cross-morph Solid <-> Blueprint
+        var targetSolidOp = blueprintMode ? 0.14 : 1.0;
+        var targetLineOp = blueprintMode ? 0.92 : 0.0;
+        solidMat.opacity += (targetSolidOp - solidMat.opacity) * 0.1;
+        standMat.opacity += (targetSolidOp - standMat.opacity) * 0.1;
+        brickMat.opacity += (targetSolidOp - brickMat.opacity) * 0.1;
+        lanceMat.opacity += (targetSolidOp - lanceMat.opacity) * 0.1;
+        meltMat.opacity += ((blueprintMode ? 0.35 : 1.0) - meltMat.opacity) * 0.1;
+        lineMat.opacity += (targetLineOp - lineMat.opacity) * 0.1;
+
+        renderer.render(scene, camera);
+      }
+      tick();
+    }
+  </script>
+</body>
+</html>
